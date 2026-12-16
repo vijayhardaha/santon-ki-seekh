@@ -129,15 +129,15 @@ Defined in [.env.example](./.env.example) — copy it to `.env.development`
 
 ## 7. Data model & core types (`src/types.ts`)
 
-| Type           | Field                                                                            | Notes                                                           |
-| -------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `DataEntry`    | `id`                                                                             | kebab-case unique slug                                          |
+| Type           | Field                                                                            | Notes                                                      |
+| -------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `DataEntry`    | `id`                                                                             | kebab-case unique slug                                     |
 |                | `author`                                                                         | Author label, e.g. `संत कबीर दास साहेब` / `गुरु कबीर दास साहेब` |
-|                | `content: string[]`                                                              | Lines of the verse (`''` = blank line)                          |
-| `BuildMeta`    | `fileName`, `mdTitle`, `data`, `appendNumber`                                    | Per-dataset render config                                       |
-| `BuildContext` | `BuildMeta` + `outputDir`                                                        | `dist` by default                                               |
-| `ApiPost`      | `number`, `slug`, `text_hi`, `text_en`, meanings, `category`, `tags`, timestamps | Doha post from the API                                          |
-| `ApiResponse`  | `success`, `data{ posts, total, totalPages, page, per_page, pagination }`        | Envelope                                                        |
+|                | `content: string[]`                                                              | Lines of the verse (`''` = blank line)                     |
+| `BuildMeta`    | `fileName`, `mdTitle`, `data`, `appendNumber`                                    | Per-dataset render config                                  |
+| `BuildContext` | `BuildMeta` + `outputDir`                                                        | `dist` by default                                          |
+| `ApiPost`      | `number`, `slug`, `text_hi`, `text_en`, meanings, `category`, `tags`, timestamps | Doha post from the API                                     |
+| `ApiResponse`  | `success`, `data{ posts, total, totalPages, page, per_page, pagination }`        | Envelope                                                   |
 
 Key constants (`src/constants/index.ts`):
 `API_BASE_URL` (env-overridable), `ENTRIES_PER_FILE = 100`,
