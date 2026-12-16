@@ -1,5 +1,27 @@
-import { API_BASE_URL, ENTRIES_PER_FILE, MAX_RETRIES, RETRY_DELAY_MS } from '../constants';
+import { API_BASE_URL, ENTRIES_PER_FILE, MAX_RETRIES, PAGE_DELAY_MS, RETRY_DELAY_MS } from '../constants';
 import type { ApiPost, ApiResponse } from '../types';
+
+/**
+ * Waits for the given number of milliseconds.
+ *
+ * @param {number} ms - Milliseconds to wait.
+ *
+ * @returns {Promise<void>} Resolves after the delay.
+ */
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolveTimeout) => setTimeout(resolveTimeout, ms));
+}
+
+/**
+ * Computes the delay before the next retry, growing exponentially per attempt.
+ *
+ * @param {number} attempt - The failed attempt number (1-based).
+ *
+ * @returns {number} Delay in milliseconds (RETRY_DELAY_MS, 2x, 4x, ...).
+ */
+function retryDelay(attempt: number): number {
+  return RETRY_DELAY_MS * 2 ** (attempt - 1);
+}
 
 /**
  * Constructs the URL for fetching a specific page of couplets from the API.
@@ -30,6 +52,13 @@ export async function fetchPage(page: number): Promise<ApiPost[]> {
       const response = await fetch(url);
 
       if (!response.ok) {
+        // Prefer the server-provided Retry-After delay when rate limited (429).
+        const retryAfter = Number(response.headers?.get('retry-after'));
+
+        if (response.status === 429 && Number.isFinite(retryAfter) && retryAfter > 0) {
+          await sleep(retryAfter * 1000);
+        }
+
         throw new Error(`API responded with status ${response.status}`);
       }
 
@@ -46,7 +75,7 @@ export async function fetchPage(page: number): Promise<ApiPost[]> {
 
       if (attempt < MAX_RETRIES) {
         console.warn(`Page ${page} fetch failed (attempt ${attempt}/${MAX_RETRIES}): ${message}. Retrying...`);
-        await new Promise((resolveTimeout) => setTimeout(resolveTimeout, RETRY_DELAY_MS));
+        await sleep(retryDelay(attempt));
         continue;
       }
 
@@ -76,6 +105,9 @@ export async function fetchAllCouplets(): Promise<ApiPost[]> {
     }
 
     all.push(...posts);
+
+    // Pace requests so a long run does not exhaust the API rate limit.
+    await sleep(PAGE_DELAY_MS);
   }
 
   return all;

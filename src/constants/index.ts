@@ -14,9 +14,16 @@ export const ENTRIES_PER_FILE = 100;
 export const MAX_RETRIES = 3;
 
 /**
- * Delay in milliseconds between API request retry attempts.
+ * Base delay in milliseconds between API request retry attempts. Grows
+ * exponentially per attempt (1s, 2s, 4s, ...).
  */
 export const RETRY_DELAY_MS = 1000;
+
+/**
+ * Delay in milliseconds between successful page fetches, to pace long builds
+ * and avoid exhausting the API rate limit (HTTP 429).
+ */
+export const PAGE_DELAY_MS = 2000;
 
 /**
  * Prefix used to decorate an author suffix in generated text.
