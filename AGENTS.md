@@ -298,21 +298,21 @@ types: `feat`, `fix`, `refactor`, `chore`, `docs`, `test`, `perf`, `ci`.
 
 ## 16. Version bumps
 
-Before cutting a release tag, bump the version in two places:
+Before cutting a release tag, bump the version in one place:
 
 1. `package.json` — `"version": "X.Y.Z"`.
-2. `README.md` — update **all** `releases/download/vX.Y.Z/` links
-   (11 URLs: bhajan ×5 + doha ×5 + zip ×1).
-3. Commit, then tag & push:
+2. Commit, then tag & push:
    ```bash
    git commit -am "chore(release): bump X.Y.Z"
    git tag vX.Y.Z
    git push origin vX.Y.Z
    ```
 
+> README download links use `releases/latest/download/` permalinks, so they
+> always point at the newest published release and need no bumping.
+
 Checklist:
 
-- `grep -c 'vX.Y.Z' README.md` → should equal **11** for a release tag.
 - `bun run build:test` passes (fast sanity build).
 
 ---
