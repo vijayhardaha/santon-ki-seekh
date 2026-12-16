@@ -43,13 +43,11 @@ describe('formatting module', () => {
     });
 
     it('should render a hard markdown line break when the split content is joined', () => {
-      const content = splitCoupletText(
-        'बलिहारी गुरु आपनो, घड़ी-घड़ी सौ सौ बार। मानुष से देवत किया, करत न लागी बार।।'
-      ).join('\n');
-      const markdown = generateDoheMarkdown([{ content, author: 'संत कबीर दास साहेब' }], 1);
-      expect(markdown).toContain(
-        '- बलिहारी गुरु आपनो, घड़ी-घड़ी सौ सौ बार।\\\nमानुष से देवत किया, करत न लागी बार।।०१।।'
+      const content = splitCoupletText('बलिहारी गुरु आपनो, घड़ी-घड़ी सौ सौ बार। मानुष से देवत किया, करत न लागी बार।।').join(
+        '\n'
       );
+      const markdown = generateDoheMarkdown([{ content, author: 'संत कबीर दास साहेब' }], 1);
+      expect(markdown).toContain('- बलिहारी गुरु आपनो, घड़ी-घड़ी सौ सौ बार।\\\nमानुष से देवत किया, करत न लागी बार।।०१।।');
     });
   });
 

@@ -44,10 +44,7 @@ describe('dohas mapper', () => {
       makePost({ text_hi: 'बलिहारी गुरु आपनो, घड़ी-घड़ी सौ सौ बार। मानुष से देवत किया, करत न लागी बार।।' }),
     ]);
 
-    expect(entries[0].content).toEqual([
-      'बलिहारी गुरु आपनो, घड़ी-घड़ी सौ सौ बार।',
-      'मानुष से देवत किया, करत न लागी बार।।',
-    ]);
+    expect(entries[0].content).toEqual(['बलिहारी गुरु आपनो, घड़ी-घड़ी सौ सौ बार।', 'मानुष से देवत किया, करत न लागी बार।।']);
   });
 
   it('should percent-pad the number into the entry id', () => {
