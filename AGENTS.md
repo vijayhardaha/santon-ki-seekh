@@ -141,7 +141,8 @@ Defined in [.env.example](./.env.example) — copy it to `.env.development`
 
 Key constants (`src/constants/index.ts`):
 `API_BASE_URL` (env-overridable), `ENTRIES_PER_FILE = 100`,
-`MAX_RETRIES = 3`, `RETRY_DELAY_MS = 1000`, `AUTHOR_PREFIX = '—'`,
+`MAX_RETRIES = 3`, `RETRY_DELAY_MS = 1000` (exponential backoff base),
+`PAGE_DELAY_MS = 2000` (pause between page fetches), `AUTHOR_PREFIX = '—'`,
 `SANT_KABIR`, `GURU_KABIR`, `HINDI_DIGITS`.
 
 ---
@@ -318,14 +319,15 @@ Checklist:
 
 ## 17. Troubleshooting
 
-| Symptom                                                                | Likely cause / fix                                                                  |
-| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `fetch failed` / empty dohas                                           | API down or wrong URL — set `COUPLETS_API_URL` in `.env.development`.               |
-| Build writes 0 dohas                                                   | API returned an empty page; confirm with `curl $COUPLETS_API_URL/api/couplets`.     |
-| `find: missing ')'` in release workflow                                | The `find` uses escaped `\( ... \)` — keep both parens balanced (verified working). |
-| `pre-push` fails on format                                             | Run `bun run format` and re-commit.                                                 |
-| Tests noisy with console output                                        | Expected — `vitest.setup.ts` mocks console; use `vi.spyOn` to assert.               |
-| `tsc` reports `Cannot find module '@/...'`                             | Ensure you're running via `bunx`/`bun run` or that the `@/` alias resolves          |
+| Symptom                                                                | Likely cause / fix                                                                                                                         |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `fetch failed` / empty dohas                                           | API down or wrong URL — set `COUPLETS_API_URL` in `.env.development`.                                                                      |
+| `API responded with status 429`                                        | Rate limited — builds now pause `PAGE_DELAY_MS` between pages and back off exponentially on retries; raise `PAGE_DELAY_MS` if it persists. |
+| Build writes 0 dohas                                                   | API returned an empty page; confirm with `curl $COUPLETS_API_URL/api/couplets`.                                                            |
+| `find: missing ')'` in release workflow                                | The `find` uses escaped `\( ... \)` — keep both parens balanced (verified working).                                                        |
+| `pre-push` fails on format                                             | Run `bun run format` and re-commit.                                                                                                        |
+| Tests noisy with console output                                        | Expected — `vitest.setup.ts` mocks console; use `vi.spyOn` to assert.                                                                      |
+| `tsc` reports `Cannot find module '@/...'`                             | Ensure you're running via `bunx`/`bun run` or that the `@/` alias resolves                                                                 |
 | (`vitest.config.ts` defines it; `tsconfig` extends the shared config). |
 
 ---
